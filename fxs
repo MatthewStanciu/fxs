@@ -1024,7 +1024,7 @@ def build_base_setup_script(cfg, agents_to_install):
         lines.append("command -v fish >/dev/null 2>&1 || missing+=(fish)")
     lines.extend([
         'if [ "${#missing[@]}" -gt 0 ]; then',
-        "  pkgs=(); for m in \"${missing[@]}\"; do [ \"$m\" = \"rg\" ] && pkgs+=(ripgrep) || ([ \"$m\" = \"mosh-server\" ] && pkgs+=(mosh) || pkgs+=(\"$m\")); done",
+        "  pkgs=(); for m in \"${missing[@]}\"; do case \"$m\" in rg) pkgs+=(ripgrep) ;; mosh-server) pkgs+=(mosh) ;; *) pkgs+=(\"$m\") ;; esac; done",
         '  log "installing packages: ${pkgs[*]}"',
         "  sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq",
         '  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${pkgs[@]}" >/dev/null',

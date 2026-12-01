@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -104,6 +105,15 @@ class TestFxs(unittest.TestCase):
         self.assertIn("bun", script)
         self.assertIn("https://fx.sh/setup.sh", script)
         self.assertIn("@anthropic-ai/claude-code", script)
+
+    def test_base_setup_script_maps_all_missing_packages(self):
+        script = fxs.build_base_setup_script({"tools": []}, [])
+        pkgs_line = next(l for l in script.splitlines() if l.strip().startswith("pkgs=()"))
+        p = subprocess.run(
+            ["bash", "-c", 'set -euo pipefail; missing=(rg dtach mosh-server openssh-client); ' + pkgs_line + '; printf "%s\\n" "${pkgs[@]}"'],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(p.stdout.split(), ["ripgrep", "dtach", "mosh", "openssh-client"])
 
     def test_extract_local_image_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
