@@ -36,9 +36,13 @@ class TestFxs(unittest.TestCase):
             "sandbox": "os",
             "workspaces": {"/tmp/project": {"permission": {}}},
             "effort": "high",
+            "provider": "gateway",
+            "credential_source": "ai_gateway_api_key",
         })
         out = json.loads(fxs.sanitize_fx_settings(raw))
         self.assertNotIn("workspaces", out)
+        self.assertNotIn("credential_source", out)
+        self.assertEqual(out["provider"], "gateway")
         self.assertEqual(out["sandbox"], "none")
         self.assertEqual(out["theme"], "cursor-dark")
         self.assertEqual(out["effort"], "high")

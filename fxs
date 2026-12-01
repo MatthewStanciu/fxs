@@ -592,6 +592,8 @@ def split_passthrough(args):
 def sanitize_fx_settings(raw_text):
     data = json.loads(raw_text)
     data.pop("workspaces", None)
+    # Local sources (e.g. a Keychain API key) don't exist in the sandbox; let fx pick the carried-over login.
+    data.pop("credential_source", None)
     data["sandbox"] = "none"
     return json.dumps(data, indent=2) + "\n"
 
