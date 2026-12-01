@@ -115,6 +115,10 @@ class TestFxs(unittest.TestCase):
         )
         self.assertEqual(p.stdout.split(), ["ripgrep", "dtach", "mosh", "openssh-client"])
 
+    def test_agent_alive_check_does_not_match_itself(self):
+        p = subprocess.run(["bash", "-c", fxs.AGENT_ALIVE_CHECK], capture_output=True, text=True)
+        self.assertEqual(p.stdout.strip(), "GONE")
+
     def test_extract_local_image_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
             img1 = Path(tmp) / "clip-123.png"
